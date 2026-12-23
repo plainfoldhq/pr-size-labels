@@ -1,0 +1,108 @@
+name: "Plainfold PR Size"
+description: "Label pull requests XS to XXL by changed lines, ignoring lockfiles and build output. Pro: stale-PR digest and size policy."
+author: "Plainfold"
+branding:
+  icon: git-pull-request
+  color: gray-dark
+inputs:
+  github-token:
+    description: "Token for the GitHub REST API. The default job token works; see the README for permissions."
+    required: false
+    default: ${{ github.token }}
+  mode:
+    description: "auto (label on pull request events, digest on schedule/workflow_dispatch), label, or digest."
+    required: false
+    default: "auto"
+  sizes:
+    description: "Upper bounds (exclusive) in changed lines, smallest first. A PR at or above the last bound gets the next size (XXL after XL)."
+    required: false
+    default: "XS=10,S=30,M=100,L=500,XL=1000"
+  label-prefix:
+    description: "Prefix for size labels, e.g. size/XS. Labels are created on first use."
+    required: false
+    default: "size/"
+  ignore:
+    description: "Extra glob patterns (one per line) whose changes are not counted, e.g. docs/generated/**"
+    required: false
+    default: ""
+  default-ignores:
+    description: "Also ignore lockfiles, *.min.js, *.map, dist/, build/, vendor/, node_modules/, third_party/ (true/false)."
+    required: false
+    default: "true"
+  comment-at:
+    description: "Leave one comment (updated in place) when a PR reaches this size. 'none' turns comments off."
+    required: false
+    default: "L"
+  pro-key:
+    description: "Plainfold PR Size Pro license key (store it as a secret). Empty = free features only."
+    required: false
+    default: ""
+  max-lines:
+    description: "Pro policy: fail the check when counted changed lines exceed this number."
+    required: false
+    default: ""
+  bypass-label:
+    description: "Pro policy: a PR with this label passes the max-lines check."
+    required: false
+    default: ""
+  require-linked-issue:
+    description: "Pro policy: fail when the PR description references no issue (#123, owner/repo#123 or an issue URL)."
+    required: false
+    default: "false"
+  required-sections:
+    description: "Pro policy: PR description headings (one per line) that must exist and have text under them."
+    required: false
+    default: ""
+  stale-days:
+    description: "Pro digest: a PR with no activity for this many days is marked stale."
+    required: false
+    default: "3"
+  digest-title:
+    description: "Pro digest: title of the issue that holds the digest (updated in place)."
+    required: false
+    default: "Pull request digest"
+  slack-webhook:
+    description: "Pro digest: also post a one-paragraph summary to this Slack incoming webhook URL (store it as a secret)."
+    required: false
+    default: ""
+  dry-run:
+    description: "Print what would change without writing labels, comments or issues (true/false)."
+    required: false
+    default: "false"
+outputs:
+  size:
+    description: "Size label without prefix (e.g. M); empty outside pull request events."
+    value: ${{ steps.run.outputs.size }}
+  lines:
+    description: "Counted changed lines (additions + deletions, ignored files left out)."
+    value: ${{ steps.run.outputs.lines }}
+  pro:
+    description: "'true' when the Pro key was accepted."
+    value: ${{ steps.run.outputs.pro }}
+  digest-url:
+    description: "URL of the digest issue (Pro digest runs only)."
+    value: ${{ steps.run.outputs.digest-url }}
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      env:
+        PF_TOKEN: ${{ inputs.github-token }}
+        PF_MODE: ${{ inputs.mode }}
+        PF_SIZES: ${{ inputs.sizes }}
+        PF_PREFIX: ${{ inputs.label-prefix }}
+        PF_IGNORE: ${{ inputs.ignore }}
+        PF_DEFAULT_IGNORES: ${{ inputs.default-ignores }}
+        PF_COMMENT_AT: ${{ inputs.comment-at }}
+        PF_PRO_KEY: ${{ inputs.pro-key }}
+        PF_MAX_LINES: ${{ inputs.max-lines }}
+        PF_BYPASS_LABEL: ${{ inputs.bypass-label }}
+        PF_REQUIRE_ISSUE: ${{ inputs.require-linked-issue }}
+        PF_SECTIONS: ${{ inputs.required-sections }}
+        PF_STALE_DAYS: ${{ inputs.stale-days }}
+        PF_DIGEST_TITLE: ${{ inputs.digest-title }}
+        PF_SLACK_WEBHOOK: ${{ inputs.slack-webhook }}
+        PF_DRY_RUN: ${{ inputs.dry-run }}
+        PF_ACTION_PATH: ${{ github.action_path }}
+      run: python3 "$PF_ACTION_PATH/pr_size.py"
