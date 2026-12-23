@@ -99,7 +99,7 @@ Outputs: `size`, `lines`, `pro` (`true` when the key was accepted), `digest-url`
 | Digest summary posted to your Slack channel (incoming webhook) | | yes |
 | Policy: size limit with bypass label, linked issue, required description sections | | yes |
 
-Pro is a subscription per GitHub organization (or personal account): **$5/month** or **$49/year**. Checkout (Polar, merchant of record): [monthly](https://buy.polar.sh/polar_cl_sad3xrbM3QHGIOW0ElnEReCS6t1tJKhoqprjL2W4gW1?utm_source=github&utm_medium=readme&utm_campaign=X17A&utm_content=readme) / [yearly](https://buy.polar.sh/polar_cl_umOJKqSthx1ZXdyAm1GHw4bTZZnZr1LWTanJh2leFdX?utm_source=github&utm_medium=readme&utm_campaign=X17A&utm_content=readme). You get a license key by email and in your Polar customer page; cancelling the subscription ends the key at the end of the paid period.
+Pro is a subscription per GitHub organization (or personal account): **$5/month** or **$49/year**. Checkout (Polar, merchant of record): [monthly](https://buy.polar.sh/polar_cl_sad3xrbM3QHGIOW0ElnEReCS6t1tJKhoqprjL2W4gW1?utm_source=github&utm_medium=readme&utm_campaign=X17A&utm_content=pr-size-labels) / [yearly](https://buy.polar.sh/polar_cl_umOJKqSthx1ZXdyAm1GHw4bTZZnZr1LWTanJh2leFdX?utm_source=github&utm_medium=readme&utm_campaign=X17A&utm_content=pr-size-labels). You get a license key by email and in your Polar customer page; cancelling the subscription ends the key at the end of the paid period.
 
 ### Pro setup
 
